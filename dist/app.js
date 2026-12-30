@@ -9,7 +9,7 @@ const KEY='gr-pass-v2';
 const make=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 const MONTH=Array.from({length:31},(_,i)=>(i+1)+' января 2027');
 
-const S={hero:4,city:'',name:'',reason:0,day:0,time:'00:01',img:null,photo:{zoom:1,x:0,y:-.15,style:'doc'},processed:null,pass:null};
+const S={hero:4,city:'',name:'',reason:0,day:0,time:'00:01',family:0,img:null,photo:{zoom:1,x:0,y:-.15,style:'doc'},processed:null,pass:null};
 let fontsReady=false;
 
 /* ---------- хранение ---------- */
@@ -124,10 +124,10 @@ const RESK=()=>(GR.RES_C||[]).map(c=>c.k);
 const isResDay=d=>!!(d&&window.GR_RES&&window.GR_RES[d]);
 const noRes=d=>isResDay(d)&&!!(S.pass?S.pass.nores:S.nores);
 function vipOn(t,day){t.gold=day;t.res=!!(window.GR_RES&&window.GR_RES[day]);if(t.res){const k=(S.pass&&S.pass.resc!==undefined)?S.pass.resc:S.resc;if(k&&GR.resCountry({resc:k})){t.resc=k;if(GR.flagLoad)GR.flagLoad(k,()=>render());}else delete t.resc;}else delete t.resc;t.goldDay=/^\d{4}-(\d\d)-(\d\d)$/.test(day)?day.slice(8,10)+'.'+day.slice(5,7):'';return t;}
-function draft(plain){const d={draft:true,number:'Р-0000',lucky:false,window:1,code:'XXXX-XXXX',hero:S.hero,name:S.name.trim(),city:S.city||'',reason:GR.REASONS[S.reason],date:MONTH[S.day],time:S.time,ahead:GR.aheadCount(Date.now()),wait:'∞ дней'};
+function draft(plain){const d={draft:true,number:'Р-0000',lucky:false,window:1,code:'XXXX-XXXX',hero:S.hero,name:S.name.trim(),city:S.city||'',reason:GR.REASONS[S.reason],date:MONTH[S.day],time:S.time,family:S.family||0,ahead:GR.aheadCount(Date.now()),wait:'∞ дней'};
   const gd=plain?null:goldDay();if(gd){vipOn(d,gd);if(noRes(gd)){d.res=false;d.nores=true;delete d.resc;}d.goldv=VIPV.includes(S.goldv)?S.goldv:9;d.qa=d.ahead;d.qw=d.wait;if(d.goldv!==9){d.ahead=1;d.wait='вне очереди';}}return d;} /* 23.12 по слову автора: классический = обычная очередь, вне очереди только VIP-дизайны */
 /* особый талон: перед вами 1 человек; каждый друг по вашей ссылке сокращает очередь перед вами вдвое */
-function current(){if(!S.pass)return draft();const t={...S.pass,hero:S.hero,name:S.name.trim(),city:S.city||'',reason:GR.REASONS[S.reason],date:MONTH[S.day],time:S.time};
+function current(){if(!S.pass)return draft();const t={...S.pass,hero:S.hero,name:S.name.trim(),city:S.city||'',reason:GR.REASONS[S.reason],date:MONTH[S.day],time:S.time,family:S.family||0};
   const refs=Math.max(0,Math.min(60,Number(t.refs)||0));t.refs=refs;
   const gd=goldDay();
   if(t.gold&&t.gold===gd){vipOn(t,gd);if(noRes(gd)){t.res=false;t.nores=true;delete t.resc;}else delete t.nores; /* 23.12 по слову автора: отказ от воскрешения = VIP-талон на расстрел */t.goldv=VIPV.includes(S.pass.goldv)?S.pass.goldv:(VIPV.includes(S.goldv)?S.goldv:9);t.qa=refs?Math.max(1,Math.floor((Number(t.ahead)||1)/Math.pow(2,refs))):t.ahead;t.qw=t.wait;if(t.goldv!==9){t.ahead=1;t.wait='вне очереди';}else t.ahead=t.qa;}
@@ -232,10 +232,10 @@ const render=debounce(async()=>{
   const t=current();const photo=await photoForTicket();
   if(!t.gold){const big=GR.renderTicket(make,t,photo,'post');const p=$('preview');p.getContext('2d').drawImage(big,0,0);}
   {const vip=t.gold&&t.goldv!==9; /* 23.12 по слову автора: на классическом дизайне слова VIP нет */
-  $('previewTitle').textContent=S.pass?(vip?'Ваш VIP-пропуск ':t.gold&&t.res?'Ваш пропуск ':'Ваш талон ')+S.pass.number:(vip?'Предпросмотр VIP-пропуска':'Предпросмотр талона');}
+  const famSfx=t.family>1?' ('+t.family+' чел.)':'';const famPre=t.family>1?'семейный ':'';$('previewTitle').textContent=S.pass?(vip?'Ваш '+famPre+'VIP-пропуск ':t.gold&&t.res?'Ваш '+famPre+'пропуск ':'Ваш '+famPre+'талон ')+S.pass.number+famSfx:(vip?'Предпросмотр '+famPre+'VIP-пропуска':'Предпросмотр '+famPre+'талона'+famSfx);}
   vipPick(t,photo);
   const b=$('previewBadge');b.textContent=S.pass?'Оформлен':'Черновик';b.classList.toggle('ok',!!S.pass);
-  if(S.pass){const changed=['name','reason','date','time','hero'].some(k=>S.pass[k]!==t[k]);if(changed){Object.assign(S.pass,{name:t.name,reason:t.reason,date:t.date,time:t.time,hero:t.hero});save();}}
+  if(S.pass){const changed=['name','reason','date','time','hero','family'].some(k=>S.pass[k]!==t[k]);if(changed){Object.assign(S.pass,{name:t.name,reason:t.reason,date:t.date,time:t.time,hero:t.hero,family:t.family});save();}}
   shareLinks();
 },40);
 function fonts(){if(!document.fonts||!document.fonts.load){fontsReady=true;return Promise.resolve();}return Promise.all(['400 20px GRInter','600 20px GRInter','700 20px GRInter','900 20px GRDisplay','700 20px GRMono'].map(f=>document.fonts.load(f,'АБВ 0123'))).catch(()=>{}).then(()=>{fontsReady=true;});}
@@ -266,7 +266,7 @@ function shareText0(){const t=current();if(!S.pass)return 'Тут запись �
   if(t.gold&&t.res)return 'У меня '+(t.goldv===9?'':'VIP-')+'пропуск на воскрешение 7 января на Госрасстрел: '+t.number+'. Мёртвые встанут в один ряд с живыми'+(t.goldv===9?'':', а я первым')+'. Пропуска раздают всем до 1 января. Занимай очередь по моей ссылке:';
   if(t.gold&&isResDay(t.gold))return 'У меня '+(t.goldv===9?'':'VIP-')+'талон на расстрел 1 января на Госрасстрел: '+t.number+(t.goldv===9?'':', я вне очереди')+'. От воскрешения отказался. Пропуска на воскрешение раздают всем до 1 января. Занимай очередь по моей ссылке:';
   if(t.gold)return 'У меня особый талон на Госрасстрел: '+t.number+', я вне очереди. Особые талоны раздают каждый вечер в 20:00 МСК. Занимай очередь по моей ссылке:';
-  return 'Я записался на Госрасстрел. Талон '+t.number+', передо мной '+fmt(t.ahead)+' чел., ждать '+t.wait+'. Займи очередь по моей ссылке, и я продвинусь вперёд:';}
+  if(t.family>1)return 'Мы записались на Госрасстрел всей семьёй по доверенности ('+t.family+' чел.). Талон '+t.number+', ждать '+t.wait+'. Занимай очередь по моей ссылке:';return 'Я записался на Госрасстрел. Талон '+t.number+', передо мной '+fmt(t.ahead)+' чел., ждать '+t.wait+'. Займи очередь по моей ссылке, и я продвинусь вперёд:';}
 /* ссылка «приведи друга»: у каждого талона своя (возвращено 22.12 по слову автора) */
 function myUrl(){const u=myUrl0();return window.GRU?window.GRU(u):u;}
 function myUrl0(){return S.pass&&/^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(S.pass.code||'')?SITE+'?ref='+S.pass.code.replace('-',''):SITE;}
@@ -379,7 +379,7 @@ function bindForm(){
   $('nameInput').addEventListener('input',e=>{S.name=e.target.value.slice(0,28);render();});
   $('reasonInput').addEventListener('change',e=>{S.reason=Number(e.target.value)||0;render();});
   $('dayInput').addEventListener('change',e=>{S.day=Number(e.target.value)||0;render();});
-  $('timeInput').addEventListener('change',e=>{S.time=e.target.value;render();});
+  $('timeInput').addEventListener('change',e=>{S.time=e.target.value;render();});if($('familyCheck')){$('familyCheck').addEventListener('change',e=>{$('familyRow').hidden=!e.target.checked;S.family=e.target.checked?Number($('familyCount').value)||3:0;render();});$('familyCount').addEventListener('change',e=>{if($('familyCheck').checked){S.family=Number(e.target.value)||3;render();}});}
   $('dlStory').onclick=()=>download('story');$('dlPost').onclick=()=>download('post');$('shareBtn').onclick=share;$('copyLink').onclick=copy;
   $('editBtn').onclick=()=>{$('form').scrollIntoView({block:'start'});};
   $('cancelBtn').onclick=cancel;
@@ -390,7 +390,7 @@ function bindForm(){
 function restore(){
   S.pass=load();if(!S.pass)return;S.pass.draft=false;/* 23.12: классический стал первым, у кого стоял прежний первый (Голограмма) по умолчанию, переводим один раз */try{if(!localStorage.getItem('gr-cl1')){localStorage.setItem('gr-cl1','1');if(S.pass.goldv===5){S.pass.goldv=9;save();}}}catch(e){}if(S.pass.v!==3){Object.assign(S.pass,GR.personal(S.pass.code),{v:3});save();}
   S.hero=GR.HEROES[S.pass.hero]?S.pass.hero:0;S.name=S.pass.name||'';S.reason=Math.max(0,GR.REASONS.indexOf(S.pass.reason));S.day=Math.max(0,MONTH.indexOf(S.pass.date));S.time=S.pass.time||'00:01';
-  $('nameInput').value=S.name;$('reasonInput').value=S.reason;$('dayInput').value=S.day;$('timeInput').value=S.time;
+  $('nameInput').value=S.name;$('reasonInput').value=S.reason;$('dayInput').value=S.day;$('timeInput').value=S.time;S.family=S.pass.family>1?S.pass.family:0;if($('familyCheck')){$('familyCheck').checked=S.family>1;$('familyRow').hidden=!(S.family>1);if(S.family>1)$('familyCount').value=String(S.family);}
   photoFromPass().then(im=>{passPhoto=im;render();});
 }
 function stickyCta(){const btn=$('stickyCta');const seen=new Map();const io=new IntersectionObserver(es=>{es.forEach(e=>seen.set(e.target,e.isIntersecting));const vis=[...seen.values()].some(Boolean);btn.classList.toggle('show',!vis&&innerWidth<=640&&!S.pass);},{threshold:0});io.observe(document.querySelector('.hero .cta'));io.observe($('zapis'));io.observe($('fine'));}

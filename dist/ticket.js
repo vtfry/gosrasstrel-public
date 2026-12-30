@@ -383,7 +383,7 @@ function drawVipCard(g,t,photo,S){
   if(t.res&&resCountry(t)){const fw2=120,fh2=80,fx2=px+pw-fw2+18,fy2=py+ph-fh2+18;g.save();g.translate(fx2+fw2/2,fy2+fh2/2);g.rotate(-.08);g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=18;g.shadowOffsetY=6;g.fillStyle='#fff';g.fillRect(-fw2/2-6,-fh2/2-6,fw2+12,fh2+12);g.shadowColor='transparent';drawFlag(g,t.resc,-fw2/2,-fh2/2,fw2,fh2);g.restore();}
   // поля
   const fx=382,fw=W-fx-72;let y=770;
-  const rows=[['Заявитель',(t.name||'Гражданин без очереди')+(t.city?', '+t.city:'')],['Категория',hero.name],t.res?['Место воскрешения',resCountry(t)?resCountry(t).n:resPick(t).p]:['Место проведения',venueName()],t.res?['Воскрешение','7 января 2027, '+t.time+' МСК']:['Приём',t.date+', '+t.time+' МСК']];
+  const famN=t.family>1?Math.min(7,Math.floor(t.family)):0;const famTag=famN?' (+'+(famN-1)+' чел. по доверенности)':'';const catName=hero.name+(famN?' (семейная заявка)':'');const rows=[['Заявитель',(t.name||'Гражданин без очереди')+(t.city?', '+t.city:'')+famTag],['Категория',catName],t.res?['Место воскрешения',resCountry(t)?resCountry(t).n:resPick(t).p]:['Место проведения',venueName()],t.res?['Воскрешение','7 января 2027, '+t.time+' МСК']:['Приём',t.date+', '+t.time+' МСК']];
   for(const [k,v] of rows){g.font=F.text(700,16);g.fillStyle=S.sub;g.textAlign='left';spacedText(g,k.toUpperCase(),fx,y,3);g.font=F.text(700,28);const lines=wrap(g,v,fw).slice(0,2);lines.forEach((l,i)=>T(l,fx,y+32+i*32,F.text(700,28),S.ink));y+=32+lines.length*32+20;}
   // полоса
   g.fillStyle=S.line;g.fillRect(72,1140,W-144,2);
@@ -456,7 +456,7 @@ function drawTicketCard(g,t,photo){
     g.textAlign='right';g.fillStyle=V.lab;g.font=F.text(700,22);g.fillText(V.vip==='seal'?'':'ОКНО № 1',W-56,394);
     g.textAlign='left';g.fillStyle=V.accent;g.font=F.text(700,24);g.fillText('★ ВЫДАН В ЧАС ОСОБЫХ ТАЛОНОВ'+(t.goldDay?' · '+t.goldDay:''),56,416);
   }else{
-    if(t.gold&&!PL){g.fillStyle=GOLD;g.font=F.text(800,22);g.textAlign='left';g.fillText(t.res?'ПРОПУСК НА ВОСКРЕШЕНИЕ · ВНЕ ОЧЕРЕДИ':t.nores?'VIP-ТАЛОН НА РАССТРЕЛ · ВНЕ ОЧЕРЕДИ':'ОСОБЫЙ ТАЛОН · ВНЕ ОЧЕРЕДИ',56,236);}else label(g,56,236,'Электронный талон');
+    if(t.gold&&!PL){g.fillStyle=GOLD;g.font=F.text(800,22);g.textAlign='left';g.fillText(t.res?'ПРОПУСК НА ВОСКРЕШЕНИЕ · ВНЕ ОЧЕРЕДИ':t.nores?'VIP-ТАЛОН НА РАССТРЕЛ · ВНЕ ОЧЕРЕДИ':'ОСОБЫЙ ТАЛОН · ВНЕ ОЧЕРЕДИ',56,236);}else label(g,56,236,t.family>1?'Семейный электронный талон ('+Math.min(7,Math.floor(t.family))+' чел.)':'Электронный талон');
     g.fillStyle=t.gold&&!PL?GOLD:C.navy;g.font=F.mono(150);g.textAlign='left';g.fillText(t.number,48,378);
     g.textAlign='right';g.fillStyle=C.gray;g.font=F.text(600,22);g.fillText('ОКНО',W-56,236);g.fillStyle=C.red;g.font=F.display(120);g.fillText(String(t.window||1),W-56,378);
     if(PL){g.textAlign='left';g.fillStyle=C.red;g.font=F.text(700,24);g.fillText(t.res?'★ ВОСКРЕШЕНИЕ 7 ЯНВАРЯ 2027':'★ РАССТРЕЛ 1 ЯНВАРЯ 2027',56,416);}
@@ -478,15 +478,15 @@ function drawTicketCard(g,t,photo){
   // поля
   const fx=396,fw=W-fx-56;let y=520;
   const hero=HEROES[t.hero]||HEROES[0];
-  const rows=t.gold&&t.res?[['Заявитель',(t.name||'Гражданин без очереди')+(t.city?', '+t.city:'')],['Категория',hero.name],['Место воскрешения',resCountry(t)?resCountry(t).n:resPick(t).p],['Воскрешение','7 января 2027, '+t.time+' МСК']]
-    :t.gold&&t.nores&&!PL?[['Заявитель',(t.name||'Гражданин без очереди')+(t.city?', '+t.city:'')],['Категория',hero.name],['Место проведения',venueName()],['Приём',t.date+', '+t.time+' МСК']]
-    :[['Заявитель',(t.name||'Гражданин без очереди')+(t.city?', '+t.city:'')],['Категория',hero.name],['Причина обращения',t.reason||REASONS[0]],['Дата и время приёма',t.date+', '+t.time+' МСК']];
+  const famN=t.family>1?Math.min(7,Math.floor(t.family)):0;const famTag=famN?' (+'+(famN-1)+' чел. по доверенности)':'';const catName=hero.name+(famN?' (семейная заявка)':'');const rows=t.gold&&t.res?[['Заявитель',(t.name||'Гражданин без очереди')+(t.city?', '+t.city:'')+famTag],['Категория',catName],['Место воскрешения',resCountry(t)?resCountry(t).n:resPick(t).p],['Воскрешение','7 января 2027, '+t.time+' МСК']]
+    :t.gold&&t.nores&&!PL?[['Заявитель',(t.name||'Гражданин без очереди')+(t.city?', '+t.city:'')+famTag],['Категория',catName],['Место проведения',venueName()],['Приём',t.date+', '+t.time+' МСК']]
+    :[['Заявитель',(t.name||'Гражданин без очереди')+(t.city?', '+t.city:'')+famTag],['Категория',catName],['Причина обращения',t.reason||REASONS[0]],['Дата и время приёма',t.date+', '+t.time+' МСК']];
   for(const [k,v] of rows){lab(fx,y,k);g.fillStyle=V?V.ink:C.ink;g.font=F.text(700,30);g.textAlign='left';const lines=wrap(g,v,fw).slice(0,2);if(lines.length===1){fitFont(g,v,fw,30,s=>F.text(700,s),20);}lines.forEach((l,i)=>g.fillText(l,fx,y+38+i*36));y+=38+lines.length*36+26;}
-  const rsm=t.gold&&t.res&&resCountry(t);const sx=rsm?px+96:photo?px+104:px+pw/2+6,sy=photo?py+ph-44:py+ph-62,sw=rsm?176:photo?200:240,sh=rsm?78:photo?84:100;if(t.draft)drawStamp(g,sx,sy,sw,sh,-.14,'ОБРАЗЕЦ','НЕ ДЕЙСТВИТЕЛЕН','#6b7686');else if(V)drawStamp(g,sx,sy,sw,sh,-.14,'VIP','ВНЕ ОЧЕРЕДИ',V.stamp,V.stampBg);else if(PL)drawStamp(g,sx,sy,sw,sh,-.14,'ЗАПИСАН',t.res?'НА ВОСКРЕШЕНИЕ':'В ОЧЕРЕДЬ');else if(t.gold)drawStamp(g,sx,sy,sw,sh,-.14,'ВНЕ ОЧЕРЕДИ',t.res?'ВОСКРЕШЕНИЕ':t.nores?'VIP-ТАЛОН':'ОСОБЫЙ ТАЛОН',GOLD);else drawStamp(g,sx,sy,sw,sh,-.14,'ЗАПИСАН','В ОЧЕРЕДЬ');
+  const rsm=t.gold&&t.res&&resCountry(t);const sx=rsm?px+96:photo?px+104:px+pw/2+6,sy=photo?py+ph-44:py+ph-62,sw=rsm?176:photo?200:240,sh=rsm?78:photo?84:100;if(t.draft)drawStamp(g,sx,sy,sw,sh,-.14,'ОБРАЗЕЦ','НЕ ДЕЙСТВИТЕЛЕН','#6b7686');else if(V)drawStamp(g,sx,sy,sw,sh,-.14,'VIP','ВНЕ ОЧЕРЕДИ',V.stamp,V.stampBg);else if(PL)drawStamp(g,sx,sy,sw,sh,-.14,'ЗАПИСАН',t.res?'НА ВОСКРЕШЕНИЕ':'В ОЧЕРЕДЬ');else if(t.gold)drawStamp(g,sx,sy,sw,sh,-.14,'ВНЕ ОЧЕРЕДИ',t.res?'ВОСКРЕШЕНИЕ':t.nores?'VIP-ТАЛОН':'ОСОБЫЙ ТАЛОН',GOLD);else drawStamp(g,sx,sy,sw,sh,-.14,'ЗАПИСАН','В ОЧЕРЕДЬ');if(famN)drawStamp(g,W-165,455,210,64,.08,'СЕМЕЙНЫЙ','ПО ДОВЕРЕННОСТИ ('+famN+' ЧЕЛ.)',C.navy);
   // разделитель с вырезами
   sep(g,936,W,true,undefined,V&&V.sep);
   // статистика
-  lab(56,1000,t.refs>0?'Перед вами · друзей: '+t.refs:'Перед вами');g.fillStyle=V?V.ink:C.navy;g.font=F.display(64);g.textAlign='left';fitFont(g,spaced(t.ahead)+' чел.',470,64,F.display,30);g.fillText(spaced(t.ahead)+' чел.',56,1072);
+  const ahVal=famN?Number(t.ahead)*famN:t.ahead;lab(56,1000,famN?'Перед вами · семья: '+famN+' чел.':(t.refs>0?'Перед вами · друзей: '+t.refs:'Перед вами'));g.fillStyle=V?V.ink:C.navy;g.font=F.display(64);g.textAlign='left';fitFont(g,spaced(ahVal)+' чел.',470,64,F.display,30);g.fillText(spaced(ahVal)+' чел.',56,1072);
   lab(560,1000,'Ожидание');g.fillStyle=V?V.ink:C.navy;const wt=t.wait||'∞ дней';fitFont(g,wt,W-560-56,64,F.display,28);g.fillText(wt,560,1072);
   // цитата
   g.fillStyle=V?(V.quote||V.ink):'#3b4a60';g.font=F.text(600,30);let qt=t.gold&&!(PL&&!t.res)?(t.res?(resCountry(t)?resCountry(t).q:resPick(t).q).replace(/^«|»$/g,''):'Перед вами только кот из МФЦ. Он только спросить.'):(t.quote>=0&&QUOTES[t.quote])||hero.joke;if(PL&&/очеред|перв/i.test(qt))qt=(t.quote>=0&&QUOTES[t.quote])||hero.joke;const ql=wrap(g,'«'+qt+'»',W-112).slice(0,2);ql.forEach((l,i)=>g.fillText(l,56,1142+i*40));
@@ -520,7 +520,7 @@ function renderTicket(make,t,photo,format='story'){
   const W=1080,H=format==='story'?1920:1350;const cv=make(W,H);const g=cv.getContext('2d');
   drawBackdrop(g,W,H);
   if(format==='story'){
-    {const PLs=!!t.gold&&(root.GR_GOLDV||t.goldv)===9;const hd=t.gold?(t.res?(resCountry(t)?(resCountry(t).any?resCountry(t).h:'Воскресну '+resCountry(t).v):PLs?'Вернусь 7 января':resPick(t).h):PLs?'Я в очереди':'Я вне очереди'):'Я в очереди';g.fillStyle=t.gold?'#f1cf72':'#ffffff';g.textAlign='center';fitFont(g,root.GRT?root.GRT(hd):hd,W-80,76,F.display,40);g.fillText(hd,W/2,150);}
+    {const PLs=!!t.gold&&(root.GR_GOLDV||t.goldv)===9;const hd=t.gold?(t.res?(resCountry(t)?(resCountry(t).any?resCountry(t).h:'Воскресну '+resCountry(t).v):PLs?'Вернусь 7 января':resPick(t).h):PLs?'Я в очереди':'Я вне очереди'):(t.family>1?'Мы в очереди ('+t.family+' чел.)':'Я в очереди');g.fillStyle=t.gold?'#f1cf72':'#ffffff';g.textAlign='center';fitFont(g,root.GRT?root.GRT(hd):hd,W-80,76,F.display,40);g.fillText(hd,W/2,150);}
     g.fillStyle='#9fb6da';g.font=F.text(600,32);g.fillText(t.gold?(t.res?((root.GR_GOLDV||t.goldv)===9?'Пропуск на воскрешение 7 января':'VIP-пропуск на воскрешение 7 января'):t.nores?((root.GR_GOLDV||t.goldv)===9?'Талон на расстрел 1 января':'VIP-талон на расстрел 1 января · без очереди'):'Особый талон · раздают в 20:00 МСК'):'Запись на 1 января 2027 · талон получен',W/2,206);
     g.save();g.translate(80,262);drawTicketCard(g,t,photo);g.restore();
     {const sp=(typeof window!=='undefined'&&window.GR_SPONSOR)||null;if(sp&&sp.story){g.font=F.text(700,24);const tx='Спонсор очереди · '+sp.name;const tw=g.measureText(tx).width,ls=34,x0=W/2-(tw+ls+12)/2;

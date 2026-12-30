@@ -130,6 +130,13 @@
             <label>Дата приёма<select id="dayInput"></select></label>
             <label>Время (МСК)<select id="timeInput"><option>00:01</option><option>06:07</option><option>09:00</option><option>13:37</option><option>23:59</option></select></label>
           </div>
+          <div class="family-box" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(18,40,74,.05)">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;margin:0"><input type="checkbox" id="familyCheck" style="width:18px;height:18px;margin:0"> Записать всю семью по нотариальной доверенности</label>
+            <div id="familyRow" hidden style="margin-top:10px">
+              <label style="margin:0">Всего персон в талоне<select id="familyCount"><option value="2">2 чел.</option><option value="3" selected>3 чел.</option><option value="4">4 чел.</option><option value="5">5 чел. (одобрено для билбордов с 1 марта)</option><option value="6">6 чел. (большая традиционная)</option><option value="7">7 чел. (по заветам комитета по демографии)</option></select></label>
+              <small class="hint" style="display:block;margin:6px 0 0">Нотариус не требуется: достаточно устного согласия.</small>
+            </div>
+          </div>
         </fieldset>
         <button class="btn primary big wide" id="bookBtn" type="submit">Получить талон</button>
         <p class="hint center">Нажимая кнопку, вы соглашаетесь подождать.</p>
